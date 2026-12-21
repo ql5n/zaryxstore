@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZarYx Store</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192232;
+      --text: #eef3fb;
+      --muted: #9aa7bd;
+      --accent: #00c9a8;
+      --admin-btn: #2563eb;
+      --admin-text: #ffffff;
+      --border: rgba(255, 255, 255, 0.09);
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 13px;
+    }
+
+    button {
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061210;
+      font-weight: 700;
+      border: none;
+    }
+
+    .btn-admin {
+      background: var(--admin-btn);
+      color: var(--admin-text);
+      font-weight: 700;
+      border: none;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #061210;
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .price {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .notice {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ZarYx Store</div>
+    <nav class="nav">
+      <button class="tab active" data-view="store">Store</button>
+      <button class="tab" data-view="plugins">Plugins</button>
+      <button id="cartBtn" onclick="openCart()">Cart (0)</button>
+      <button id="adminNavBtn" class="btn-admin" onclick="openAdminLogin()">Admin</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="storeView">
+      <div class="tabs" id="categoryTabs"></div>
+      <div class="grid" id="storeGrid"></div>
+    </section>
+
+    <section id="pluginsView" class="hidden">
+      <div class="grid" id="pluginsGrid"></div>
+    </section>
+
+    <section id="adminView" class="hidden">
+      <div class="panel">
+        <h3>Admin Button Color</h3>
+        <div class="row">
+          <label for="adminColorPicker">Button Color:</label>
+          <input type="color" id="adminColorPicker" />
+          <button class="btn-primary" onclick="saveAdminColor()">Save Color</button>
+          <button onclick="resetAdminColor()">Reset</button>
+          <button class="btn-danger" onclick="logoutAdmin()">Lock Admin</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Discord Room Webhook / Endpoint</h3>
+        <p class="notice">
+          For security, prefer pointing this to a backend/worker endpoint that forwards to Discord so your raw webhook URL is not exposed to visitors.
+        </p>
+        <div class="row">
+          <input id="webhookInput" type="url" placeholder="https://discord.com/api/webhooks/..." style="flex:1; min-width:260px;" />
+          <button class="btn-primary" onclick="saveWebhook()">Save</button>
+          <button onclick="testWebhook()">Test Room</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Add Item / Plugin</h3>
+        <div class="row">
+          <input id="itemName" placeholder="Name" />
+          <input id="itemPrice" type="number" step="0.01" placeholder="Price ($)" style="width:120px;" />
+          <select id="itemType">
+            <option value="ranks">Rank</option>
+            <option value="crates">Crate</option>
+            <option value="plugins">Plugin</option>
+          </select>
+          <input id="itemCmd" placeholder="Hidden console command (e.g. lp user {player} parent add vip)" style="flex:1; min-width:240px;" />
+          <button class="btn-primary" onclick="addItem()">Add</button>
+        </div>
+        <div id="adminItemsList"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Recent Orders</h3>
+        <div id="ordersList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="cartModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Checkout</h3>
+      <input id="mcUsername" placeholder="Minecraft Username" />
+      <div id="cartItems"></div>
+      <div class="row" style="justify-content:space-between;">
+        <strong>Total: <span id="cartTotal">$0.00</span></strong>
+        <div class="row">
+          <button onclick="closeCart()">Close</button>
+          <button class="btn-primary" onclick="completeOrder()">Complete Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Admin Login</h3>
+      <input id="adminPass" type="password" placeholder="Enter admin password" />
+      <div class="row" style="justify-content:flex-end;">
+        <button onclick="closeAdminLogin()">Cancel</button>
+        <button class="btn-admin" onclick="verifyAdmin()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "admin123";
+    const STORAGE_KEY = "zaryx_store_v1";
+
+    const defaultState = {
+      adminBtnColor: "#2563eb",
+      webhookUrl: "",
+      activeCategory: "all",
+      adminUnlocked: false,
+      cart: [],
+      orders: [],
+      items: [
+        { id: 1, name: "VIP Rank", price: 9.99, type: "ranks", command: "lp user {player} parent add vip" },
+        { id: 2, name: "Mythic Crate Key", price: 4.99, type: "crates", command: "crates give {player} mythic 1" },
+        { id: 3, name: "ZarYxEssentials Config Pack", price: 14.99, type: "plugins", command: "delivery plugin {player} zaryx-ess" }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.documentElement.style.setProperty("--admin-btn", state.adminBtnColor || "#2563eb");
+      const picker = document.getElementById("adminColorPicker");
+      if (picker) picker.value = state.adminBtnColor || "#2563eb";
+      const webhookInput = document.getElementById("webhookInput");
+      if (webhookInput) webhookInput.value = state.webhookUrl || "";
+      document.getElementById("cartBtn").textContent = `Cart (${state.cart.length})`;
+    }
+
+    function switchView(view) {
+      document.querySelectorAll(".nav .tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === view);
+      });
+      document.getElementById("storeView").classList.toggle("hidden", view !== "store");
+      document.getElementById("pluginsView").classList.toggle("hidden", view !== "plugins");
+      document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
+      render();
+    }
+
+    document.querySelectorAll(".nav .tab").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    function renderCategories() {
+      const cats = ["all", "ranks", "crates"];
+      const box = document.getElementById("categoryTabs");
+      box.innerHTML = cats.map(c => `
+        <button class="tab ${state.activeCategory === c ? "active" : ""}" onclick="setCategory('${c}')">
+          ${c[0].toUpperCase() + c.slice(1)}
+        </button>
+      `).join("");
+    }
+
+    function setCategory(cat) {
+      state.activeCategory = cat;
+      saveState();
+      render();
+    }
+
+    function renderStore() {
+      renderCategories();
+      const list = state.items.filter(i =>
+        i.type !== "plugins" && (state.activeCategory === "all" || i.type === state.activeCategory)
+      );
+      document.getElementById("storeGrid").innerHTML = list.map(item => `
+        <div class="card">
+          <span class="tag">${item.type.toUpperCase()}</span>
+          <strong>${escapeHtml(item.name)}</strong>
+          <div class="price">$${Number(item.price).toFixed(2)}</div>
+          <button class="btn-primary" onclick="addToCart(${item.id})">Add to Cart</button>
+        </div>
+      `).join("");
+    }
+
+    function renderPlugins() {
+      const list = state.items.filter(i => i.type === "plugins");
+      document.getElementById("pluginsGrid").innerHTML = list.map(item => `
+        <div class="card">
+          <span class="tag">PLUGIN</span>
+          <strong>${escapeHtml(item.name)}</strong>
+          <div class="price">$${Number(item.price).toFixed(2)}</div>
+          <button class="btn-primary" onclick="addToCart(${item.id})">Add to Cart</button>
+        </div>
+      `).join("");
+    }
+
+    function renderAdmin() {
+      if (!state.adminUnlocked) return;
+      document.getElementById("adminItemsList").innerHTML = state.items.map(item => `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHtml(item.name)}</strong> <span class="tag">${item.type}</span> — $${Number(item.price).toFixed(2)}
+            <div class="notice">Cmd: ${escapeHtml(item.command || "none")}</div>
+          </div>
+          <button class="btn-danger" onclick="deleteItem(${item.id})">Delete</button>
+        </div>
+      `).join("");
+
+      document.getElementById("ordersList").innerHTML = state.orders.length
+        ? state.orders.slice().reverse().map(o => `
+            <div class="list-item">
+              <div><strong>${escapeHtml(o.player)}</strong> — ${o.items.map(x => escapeHtml(x.name)).join(", ")}</div>
+              <div>$${Number(o.total).toFixed(2)}</div>
+            </div>
+          `).join("")
+        : `<p class="notice">No orders yet.</p>`;
+    }
+
+    function addToCart(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      state.cart.push({ id: item.id, name: item.name, price: item.price, command: item.command });
+      saveState();
+    }
+
+    function openCart() {
+      const total = state.cart.reduce((sum, i) => sum + Number(i.price), 0);
+      document.getElementById("cartItems").innerHTML = state.cart.length
+        ? state.cart.map((i, idx) => `
+            <div class="list-item">
+              <span>${escapeHtml(i.name)} — $${Number(i.price).toFixed(2)}</span>
+              <button class="btn-danger" onclick="removeCartItem(${idx})">Remove</button>
+            </div>
+          `).join("")
+        : `<p class="notice">Cart is empty.</p>`;
+      document.getElementById("cartTotal").textContent = `$${total.toFixed(2)}`;
+      document.getElementById("cartModal").classList.remove("hidden");
+    }
+
+    function removeCartItem(idx) {
+      state.cart.splice(idx, 1);
+      saveState();
+      openCart();
+    }
+
+    function closeCart() {
+      document.getElementById("cartModal").classList.add("hidden");
+    }
+
+    async function sendOrderToWebhook(order) {
+      if (!state.webhookUrl) return;
+      const payload = {
+        content: null,
+        embeds: [{
+          title: "New ZarYx Store Order",
+          color: 0x00c9a8,
+          fields: [
+            { name: "Player", value: order.player, inline: true },
+            { name: "Total", value: `$${Number(order.total).toFixed(2)}`, inline: true },
+            { name: "Items", value: order.items.map(i => i.name).join(", ") || "None" }
+          ],
+          timestamp: new Date().toISOString()
+        }]
+      };
+      await fetch(state.webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    async function completeOrder() {
+      const player = document.getElementById("mcUsername").value.trim();
+      if (!player) return alert("Enter Minecraft username.");
+      if (!state.cart.length) return alert("Cart is empty.");
+
+      const total = state.cart.reduce((sum, i) => sum + Number(i.price), 0);
+      const order = { player, items: [...state.cart], total, date: new Date().toISOString() };
+
+      state.orders.push(order);
+      state.cart = [];
+      saveState();
+      closeCart();
+      render();
+
+      try {
+        await sendOrderToWebhook(order);
+        alert("Order recorded.");
+      } catch {
+        alert("Order recorded locally (webhook request blocked or unreachable).");
+      }
+    }
+
+    function openAdminLogin() {
+      if (state.adminUnlocked) return switchView("admin");
+      document.getElementById("adminPass").value = "";
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+
+    function closeAdminLogin() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function verifyAdmin() {
+      const pass = document.getElementById("adminPass").value;
+      if (pass !== ADMIN_PASS) return alert("Invalid password.");
+      state.adminUnlocked = true;
+      saveState();
+      closeAdminLogin();
+      switchView("admin");
+    }
+
+    function logoutAdmin() {
+      state.adminUnlocked = false;
+      saveState();
+      switchView("store");
+    }
+
+    function saveAdminColor() {
+      state.adminBtnColor = document.getElementById("adminColorPicker").value;
+      saveState();
+    }
+
+    function resetAdminColor() {
+      state.adminBtnColor = "#2563eb";
+      saveState();
+    }
+
+    function saveWebhook() {
+      state.webhookUrl = document.getElementById("webhookInput").value.trim();
+      saveState();
+      alert("Saved.");
+    }
+
+    async function testWebhook() {
+      if (!state.webhookUrl) return alert("Enter a webhook URL first.");
+      try {
+        await fetch(state.webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: "ZarYx Store webhook test successful." })
+        });
+        alert("Test sent.");
+      } catch {
+        alert("Test failed.");
+      }
+    }
+
+    function addItem() {
+      const name = document.getElementById("itemName").value.trim();
+      const price = parseFloat(document.getElementById("itemPrice").value);
+      const type = document.getElementById("itemType").value;
+      const command = document.getElementById("itemCmd").value.trim();
+      if (!name || Number.isNaN(price)) return alert("Enter valid name and price.");
+      state.items.push({ id: Date.now(), name, price, type, command });
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemPrice").value = "";
+      document.getElementById("itemCmd").value = "";
+      saveState();
+      renderAdmin();
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter(i => i.id !== id);
+      saveState();
+      renderAdmin();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function render() {
+      applyTheme();
+      renderStore();
+      renderPlugins();
+      renderAdmin();
+    }
+
+    render();
+  </script>
+</body>
+</html>
